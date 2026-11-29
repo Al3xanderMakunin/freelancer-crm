@@ -64,6 +64,29 @@ describe('Invoice API - List', function () {
     });
 });
 
+describe('Invoice API - Status transitions', function () {
+    it('marks a draft as sent and rejects repeating that transition', function () {
+        $invoice = Invoice::factory()->draft()->create([
+            'user_id' => $this->user->id,
+            'client_id' => $this->client->id,
+        ]);
+        $url = route('invoices.transition', $invoice);
+
+        $this->postJson($url, ['status' => 'sent'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'sent');
+
+        $this->postJson($url, ['status' => 'sent'])->assertConflict();
+    });
+
+    it('cannot change the status of another user’s invoice', function () {
+        $invoice = Invoice::factory()->draft()->create();
+
+        $this->postJson(route('invoices.transition', $invoice), ['status' => 'cancelled'])
+            ->assertNotFound();
+    });
+});
+
 describe('Invoice API - Create', function () {
     it('creates an invoice with items', function () {
         $data = [

@@ -23,6 +23,8 @@ Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
     Route::apiResource('invoices', InvoiceController::class);
     Route::post('invoices/from-project', [InvoiceController::class, 'fromProject'])
         ->name('invoices.from-project');
+    Route::post('invoices/{invoice}/transition', [InvoiceController::class, 'transition'])
+        ->name('invoices.transition');
     Route::post('invoices/{invoice}/mark-paid', [InvoiceController::class, 'markPaid'])
         ->name('invoices.mark-paid');
 

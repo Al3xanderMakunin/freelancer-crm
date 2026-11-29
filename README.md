@@ -26,7 +26,7 @@ On first startup, migrations run automatically and config is cached. Create your
 docker compose -f docker-compose.prod.yml exec app php artisan make:filament-user
 ```
 
-Open your browser. That's it.
+Open the application URL and sign in. The CRM workspace is available at `/crm`.
 
 ### Portainer Stack
 
@@ -49,7 +49,9 @@ Full CRUD API with Sanctum authentication. Every resource is accessible programm
 
 ## Tech Stack
 
-Laravel 12 &middot; Filament 4 &middot; PHP 8.4+ &middot; Livewire 3 &middot; Tailwind CSS 4 &middot; MariaDB 11 &middot; Docker &middot; Sanctum &middot; DomPDF &middot; Pest 4
+The CRM workspace uses React, TypeScript, Vite, shadcn/ui, Tailwind CSS 4 and Lucide. Laravel 12, Sanctum and MariaDB power the API and persistence.
+
+Use Filament at `/admin` for settings, API tokens, email delivery and logs, exports, notifications, and record restoration. Both interfaces use the same account and application data.
 
 ## Development Setup
 
@@ -59,8 +61,10 @@ cp .env.example .env
 ./vendor/bin/sail up -d
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan migrate
-./vendor/bin/sail npm install && ./vendor/bin/sail npm run build
+./vendor/bin/sail npm ci && ./vendor/bin/sail npm run build
 ```
+
+Set `APP_URL` to the URL you open in the browser, including the port if applicable. If you override `SANCTUM_STATEFUL_DOMAINS`, include that browser host and port so the React workspace can use your Laravel session.
 
 ### Commands
 
@@ -68,6 +72,7 @@ cp .env.example .env
 sail up -d                              # Start environment
 sail down                               # Stop environment
 sail composer run dev                   # Dev server with Vite
+sail npm run typecheck                  # Check the React workspace types
 sail artisan migrate                    # Run migrations
 sail artisan migrate:fresh --seed       # Reset with seeders
 sail test                               # Run all tests

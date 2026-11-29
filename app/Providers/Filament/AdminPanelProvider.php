@@ -7,6 +7,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -36,6 +37,12 @@ class AdminPanelProvider extends PanelProvider
             ->defaultThemeMode(ThemeMode::Light)
             ->darkMode(false)
             ->sidebarCollapsibleOnDesktop()
+            ->navigationItems([
+                NavigationItem::make('CRM workspace')
+                    ->icon('heroicon-o-squares-2x2')
+                    ->url(fn () => route('crm'))
+                    ->sort(-1),
+            ])
             ->databaseNotifications()
             ->databaseNotificationsPolling('10s')
             ->colors([

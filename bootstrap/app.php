@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\SetInterfaceLocale;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         apiPrefix: 'api',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SetInterfaceLocale::class);
         $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
         $middleware->api(prepend: [

@@ -95,7 +95,7 @@ class InvoiceController extends ApiController
                     'description' => $itemData['description'],
                     'quantity' => $itemData['quantity'],
                     'unit_price' => $itemData['unit_price'],
-                    'vat_rate' => $itemData['vat_rate'] ?? $defaultVatRate,
+                    'vat_rate' => $itemData['vat_rate'] ?? $invoice->vat_rate,
                     'position' => $index + 1,
                 ];
                 if (isset($itemData['unit'])) {
@@ -256,6 +256,34 @@ class InvoiceController extends ApiController
         return $this->created(
             new InvoiceResource($invoice->load(['client', 'project', 'items']))
         );
+    }
+
+    public function transition(Request $request, int $id): JsonResponse
+    {
+        $invoice = Invoice::query()
+            ->where('user_id', $request->user()->id)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:sent,cancelled'],
+        ]);
+        $status = InvoiceStatus::from($validated['status']);
+
+        $updated = $invoice->status->canTransitionTo($status)
+            && Invoice::query()
+                ->whereKey($invoice->id)
+                ->where('status', $invoice->status)
+                ->update(['status' => $status->value]);
+
+        if (! $updated) {
+            return $this->error(
+                'INVALID_TRANSITION',
+                'The invoice cannot move to that status. Reload the invoice and try again.',
+                409
+            );
+        }
+
+        return $this->resource(new InvoiceResource($invoice->fresh(['client', 'project', 'items'])));
     }
 
     public function markPaid(Request $request, int $id): JsonResponse

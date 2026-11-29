@@ -6,7 +6,7 @@ RUN install-php-extensions intl
 WORKDIR /var/www/html
 
 # Copy composer files only
-COPY --chown=www-data:www-data ./composer.json ./
+COPY --chown=www-data:www-data ./composer.json ./composer.lock ./
 
 # Install production PHP deps
 RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interaction
@@ -15,7 +15,7 @@ RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interactio
 # -----------------------------------------------------
 # NODE BUILD STAGE
 # -----------------------------------------------------
-FROM node:20 AS node_build
+FROM node:24 AS node_build
 
 WORKDIR /app
 
@@ -31,7 +31,7 @@ COPY --from=php_base /var/www/html/vendor ./vendor
 # Copy full source
 COPY . .
 
-RUN npm run build
+RUN npm run typecheck && npm run build
 
 
 # -----------------------------------------------------

@@ -1,0 +1,28 @@
+@import "tailwindcss" source(none);
+@source ".";
+
+@theme {
+    --color-background: #f7f8fa;
+    --color-foreground: #172221;
+    --color-card: #ffffff;
+    --color-card-foreground: #172221;
+    --color-primary: #155749;
+    --color-primary-foreground: #ffffff;
+    --color-accent: #eef4f2;
+    --color-muted-foreground: #50635f;
+    --color-destructive: #a6273d;
+    --color-ring: #287867;
+}
+
+@layer base {
+    * { @apply border-slate-200; }
+    body { @apply bg-background text-foreground antialiased; }
+    button, a, input, select, textarea { @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring; }
+    button:enabled, select:enabled { cursor: pointer; }
+}
+
+@layer components {
+    .field { @apply min-h-9 w-full rounded-md border bg-white px-3 py-2 text-sm disabled:opacity-60; }
+    .nav-link { @apply flex items-center gap-2.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent; }
+    .nav-link[aria-current="page"] { @apply bg-accent text-primary; }
+}
