@@ -12,9 +12,22 @@ jobs:
   release-please:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      tag_name: ${{ steps.release.outputs.tag_name }}
     permissions:
       contents: write
       issues: write
       pull-requests: write
     steps:
       - uses: googleapis/release-please-action@v5.0.0
+        id: release
+
+  publish-image:
+    needs: release-please
+    if: needs.release-please.outputs.tag_name != ''
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ci.yml
+    with:
+      release_tag: ${{ needs.release-please.outputs.tag_name }}
